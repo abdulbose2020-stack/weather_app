@@ -1,30 +1,73 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:weather_app/main.dart';
+import 'package:weather_app/models/weather_model.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() {
+    dotenv.testLoad(fileInput: 'WEATHER_API_KEY=test-key');
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  group('WeatherModel.fromJson', () {
+    test('parses weather details from an API response', () {
+      final weather = WeatherModel.fromJson({
+        'name': 'Bauchi',
+        'main': {
+          'temp': 31,
+          'feels_like': 34.5,
+          'humidity': 62,
+        },
+        'wind': {'speed': 3.2},
+        'weather': [
+          {'description': 'scattered clouds'},
+        ],
+      });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+      expect(weather.cityName, 'Bauchi');
+      expect(weather.temperature, 31.0);
+      expect(weather.feelsLike, 34.5);
+      expect(weather.humidity, 62);
+      expect(weather.windSpeed, 3.2);
+      expect(weather.description, 'scattered clouds');
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('accepts integer and decimal numeric values', () {
+      final weather = WeatherModel.fromJson({
+        'name': 'Lagos',
+        'main': {
+          'temp': 29.0,
+          'feels_like': 32,
+          'humidity': 70,
+        },
+        'wind': {'speed': 4},
+        'weather': [
+          {'description': 'light rain'},
+        ],
+      });
+
+      expect(weather.temperature, 29.0);
+      expect(weather.feelsLike, 32.0);
+      expect(weather.windSpeed, 4.0);
+    });
+
+    test('rejects a response missing required weather data', () {
+      expect(
+        () => WeatherModel.fromJson({
+          'name': 'Bauchi',
+          'main': {'temp': 31},
+        }),
+        throwsA(anything),
+      );
+    });
+  });
+
+  testWidgets('shows the initial weather search screen', (tester) async {
+    await tester.pumpWidget(const WeatherApp());
+
+    expect(find.text('Weather App'), findsOneWidget);
+    expect(find.text('Check the Weather'), findsOneWidget);
+    expect(find.text('Enter city name'), findsOneWidget);
+    expect(find.text('Search Weather'), findsOneWidget);
+    expect(find.byType(WeatherHomePage), findsOneWidget);
   });
 }
