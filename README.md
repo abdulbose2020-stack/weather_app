@@ -2,6 +2,20 @@
 
 A Flutter application that looks up current weather for a city using the OpenWeather current-weather endpoint.
 
+## Author
+
+**Abdullahi Ahmad Bose**
+
+## Screenshots
+
+The screenshots below show the app's weather-search and current-conditions interface.
+
+<p align="center">
+  <img src="screenshots/01-weather-results.png" alt="Weather app current weather screen" width="30%" />
+  <img src="screenshots/02-weather-results.png" alt="Weather app weather results screen" width="30%" />
+  <img src="screenshots/03-weather-results.png" alt="Weather app weather details screen" width="30%" />
+</p>
+
 ## Features
 
 - Search for a city by name.
